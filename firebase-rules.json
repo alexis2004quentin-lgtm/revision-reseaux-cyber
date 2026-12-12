@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "p": {
+      "$joueur": {
+        ".read": true,
+        ".write": "$joueur.matches(/^[a-z0-9-]{1,24}$/)"
+      }
+    },
+    "s": {
+      ".read": true,
+      "$joueur": {
+        ".write": "$joueur.matches(/^[a-z0-9-]{1,24}$/)"
+      }
+    }
+  }
+}

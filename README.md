@@ -1,12 +1,14 @@
 # Révisions Réseaux & Cyber — BTS SIO SISR
 
+**Site en ligne : https://alexis2004quentin-lgtm.github.io/revision-reseaux-cyber/**
+
 Site d'entraînement entre amis : **398 exercices** (263 QCM, 75 commandes Cisco IOS / iptables / Snort à taper, 60 tableaux à remplir) sur le modèle OSI, les protocoles, l'analyse de trames, l'adressage IP, le VLSM, le routage statique, les VLAN, la DMZ / iptables et Snort.
 
 - **Connexion par prénom, sans mot de passe** : ta progression est enregistrée en ligne et revient sur n'importe quel appareil. Même prénom = même progression (ajoutez une initiale si deux personnes ont le même prénom).
 - **Classement** (questions maîtrisées, réussite, activité sur 7 jours, série de jours) et **suivi** de chaque joueur : progression par thème, activité sur 14 jours, dernières sessions.
 - Correction immédiate, explications, questions ratées reprises en priorité, mode sombre, version téléphone.
 
-## Activer le classement en ligne (une seule fois, gratuit)
+## Activer le classement en ligne (déjà fait pour ce dépôt, à refaire seulement sur une copie)
 
 Le site est statique (GitHub Pages). Les progressions sont stockées dans une base **Firebase Realtime Database** (offre gratuite Spark, sans carte bancaire).
 

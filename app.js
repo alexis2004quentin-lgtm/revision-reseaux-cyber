@@ -3,7 +3,7 @@ const THEMES=[["osi","Modèle OSI","#6366f1"],["proto","Protocoles & ports","#0e
 const TH=Object.fromEntries(THEMES.map(t=>[t[0],{name:t[1],color:t[2]}]));
 const TYPES={qcm:{label:"QCM",long:"QCM",icon:"✓"},cmd:{label:"Commande",long:"Commandes",icon:"&gt;_"},tab:{label:"Tableau",long:"Tableaux à remplir",icon:"▦"}};
 const MODE_LABEL={cisco:"Cisco IOS",linux:"Terminal Linux",snort:"Règle Snort"};
-const HINT={cisco:"Abréviations IOS acceptées (sh, int, conf t, g0/1, no shut…). Entrée pour passer à la ligne suivante.",linux:"sudo facultatif · l'ordre des options n'a pas d'importance.",snort:"Une règle complète : en-tête + options entre parenthèses, chaque option terminée par « ; »."};
+const HINT={cisco:"Tab complète le mot en cours, comme sur un vrai switch (conf → configure, int g → interface GigabitEthernet). Abréviations IOS acceptées (sh, int, conf t, g0/1, no shut…). Entrée pour passer à la ligne suivante.",linux:"Tab complète la commande, les options et les valeurs (-j ACC → ACCEPT). sudo facultatif · l'ordre des options n'a pas d'importance.",snort:"Tab complète les mots-clés (al → alert, (m → msg:). Une règle complète : en-tête + options entre parenthèses, chaque option terminée par « ; »."};
 
 const ALL=[...QCM.map(q=>Object.assign({t:"qcm"},q)),...CMD.map(q=>Object.assign({t:"cmd"},q)),...TAB.map(q=>Object.assign({t:"tab"},q))];
 ALL.forEach(q=>{q.id=q.t+"_"+hashStr(JSON.stringify([q.q,q.ctx||"",q.o?q.o[0]:"",q.lines?q.lines[0]:"",q.r?q.r[0]:""]));});
@@ -372,13 +372,30 @@ function gradeQcm(){
 }
 /* Commandes */
 function bodyCmd(q){
-  $("#qb").innerHTML=`<div class="term ${q.m}"><div class="tbar"><i></i><i></i><i></i><span>${MODE_LABEL[q.m]}</span></div><div class="tbody">${q.lines.map((l,k)=>`${l.l?`<div class="tcom">${q.m==="cisco"?"!":"#"} ${esc(l.l)}</div>`:""}<label class="tline"><span class="tp">${esc(l.p||"")}</span>${q.m==="snort"?`<textarea class="tin" data-k="${k}" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Règle Snort"></textarea>`:`<input class="tin" data-k="${k}" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Commande ${k+1}">`}</label><div class="tsol" id="ts${k}"></div>`).join("")}</div></div>
+  $("#qb").innerHTML=`<div class="term ${q.m}"><div class="tbar"><i></i><i></i><i></i><span>${MODE_LABEL[q.m]}</span><button class="tabk" type="button" data-act="tabk" aria-label="Compléter le mot (Tab)">⇥ Tab</button></div><div class="tbody">${q.lines.map((l,k)=>`${l.l?`<div class="tcom">${q.m==="cisco"?"!":"#"} ${esc(l.l)}</div>`:""}<label class="tline"><span class="tp">${esc(l.p||"")}</span>${q.m==="snort"?`<textarea class="tin" data-k="${k}" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Règle Snort"></textarea>`:`<input class="tin" data-k="${k}" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Commande ${k+1}">`}</label><div class="tcomp" id="tc${k}" aria-live="polite"></div><div class="tsol" id="ts${k}"></div>`).join("")}</div></div>
   <p class="hint">${HINT[q.m]}</p>`;
   $("#acts").innerHTML=`<button class="btn ghost" data-act="reveal">Voir la réponse</button><button class="btn pri" data-act="validate">Valider ↵</button>`;
   setTimeout(()=>{const i=app.querySelector(".tin");if(i&&matchMedia("(pointer:fine)").matches)i.focus({preventScroll:true});},30);
 }
+/* Tab : complète le mot en cours et affiche les possibilités s'il y en a plusieurs */
+let LASTTIN=null;
+function doTab(inp){
+  const q=SES&&SES.list[SES.i];if(!q||q.t!=="cmd"||inp.readOnly)return;
+  const k=+inp.dataset.k,pos=inp.selectionStart==null?inp.value.length:inp.selectionStart;
+  const before=inp.value.slice(0,pos),after=inp.value.slice(pos);
+  const r=tabComplete(q.m,q.lines[k].p,before);
+  if(r.text!==null){
+    let t=r.text;if(t.endsWith(" ")&&after.startsWith(" "))t=t.slice(0,-1);
+    inp.value=before.slice(0,r.start)+t+after;const c=r.start+t.length;inp.setSelectionRange(c,c);
+  }
+  const box=$("#tc"+k);if(!box)return;
+  if(r.list.length>1)box.textContent="Possibilités : "+r.list.slice(0,14).join("  ·  ")+(r.list.length>14?"  …":"");
+  else if(!r.list.length&&r.word&&!/\d/.test(r.word))box.textContent="Aucune suite connue pour « "+r.word+" ».";
+  else box.textContent="";
+}
 function gradeCmd(reveal){
   const q=SES.list[SES.i];const ins=[...app.querySelectorAll(".tin")];
+  app.querySelectorAll(".tcomp").forEach(b=>b.textContent="");
   if(!reveal&&ins.every(i=>!i.value.trim())){flash("Tape ta commande (ou « Voir la réponse »).");return;}
   let okc=0;
   q.lines.forEach((l,k)=>{
@@ -386,7 +403,7 @@ function gradeCmd(reveal){
     const r=reveal?{ok:false}:cmdMatch(q.m,v,l.a);
     inp.readOnly=true;inp.classList.add(r.ok?"ok":"ko");if(r.ok)okc++;
     const w=r.warn?`<span class="warnm">⚠ ${esc(r.warn)}</span><br>`:"";
-    $("#ts"+k).innerHTML=r.ok?`${w}<span class="okm">✔ correct</span>${squish(v)!==l.a[0]?` — forme complète : <code>${esc(l.a[0])}</code>`:""}`:`${w}<span class="kom">${reveal?"réponse":"✘ attendu"} :</span> <code>${esc(l.a[0])}</code>`;
+    $("#ts"+k).innerHTML=r.ok?`${w}<span class="okm">✔ correct</span>${squish(v).length<l.a[0].length?` — forme complète : <code>${esc(l.a[0])}</code>`:""}`:`${w}<span class="kom">${reveal?"réponse":"✘ attendu"} :</span> <code>${esc(l.a[0])}</code>`;
   });
   const n=q.lines.length,frac=reveal?0:okc/n;
   finish(frac,reveal?"Réponse affichée : retape-la de tête la prochaine fois.":okc===n?(n>1?"Parfait, toutes les commandes sont justes !":"Commande correcte !"):okc?`${okc} commande${okc>1?"s":""} juste${okc>1?"s":""} sur ${n}.`:"Pas encore : compare avec la réponse attendue.");
@@ -467,6 +484,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled||!document.body.contains(b))return;
   const a=b.dataset.act,k=b.dataset.k;
   switch(a){
+    case "tabk":{const i=LASTTIN&&app.contains(LASTTIN)?LASTTIN:app.querySelector(".tin");if(i&&!i.readOnly){i.focus({preventScroll:true});doTab(i);}break;}
     case "type":toggle(PREFS.types,k);b.classList.toggle("on");savePrefs();updAvail();break;
     case "theme":toggle(PREFS.themes,k);b.classList.toggle("on");savePrefs();updAvail();break;
     case "allth":PREFS.themes=PREFS.themes.length===THEMES.length?[]:THEMES.map(t=>t[0]);savePrefs();renderHome(true);break;
@@ -491,12 +509,16 @@ document.addEventListener("click",e=>{
     case "pick":login(k);break;
   }
 });
+app.addEventListener("focusin",e=>{if(e.target.classList.contains("tin"))LASTTIN=e.target;});
+app.addEventListener("input",e=>{if(e.target.classList.contains("tin")){const b=$("#tc"+e.target.dataset.k);if(b)b.textContent="";}});
+document.addEventListener("mousedown",e=>{if(e.target.closest(".tabk"))e.preventDefault();});
 app.addEventListener("change",e=>{if(e.target.id==="revOnly"){PREFS.review=e.target.checked;savePrefs();updAvail();}});
 document.addEventListener("keydown",e=>{
   if(document.querySelector(".ask")||!SES||!SES.cur||e.altKey||e.ctrlKey||e.metaKey)return;
   const t=e.target,tag=t.tagName,enter=e.key==="Enter"||e.keyCode===13;
   const q=SES.list[SES.i];
   if(SES.cur.done){if(enter&&tag!=="BUTTON"){e.preventDefault();next();}return;}
+  if(e.key==="Tab"&&!e.shiftKey&&t.classList&&t.classList.contains("tin")){if(t.value.trim()){e.preventDefault();doTab(t);}return;}
   if(enter){
     if(tag==="BUTTON")return;
     e.preventDefault();

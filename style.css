@@ -116,6 +116,11 @@ textarea.tin{resize:vertical;line-height:1.45;border:1px dashed #33445c;border-r
 textarea.tin:focus{border-color:#f5a3c7}
 .tin.ok{color:#7ee2a8;border-bottom-color:transparent}
 .tin.ko{color:#ff8a8a;border-bottom-color:transparent}
+.tcomp{font-size:12.5px;margin:3px 0 2px;color:#ffd479;overflow-wrap:anywhere;white-space:pre-wrap}
+.tcomp:empty{display:none}
+.tabk{margin-left:auto;background:rgba(255,255,255,.08);color:#d6e4f5;border:1px solid #33445c;border-radius:6px;font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:4px 10px;cursor:pointer}
+.tabk:active{background:rgba(255,255,255,.18)}
+@media (pointer:fine){.tabk{display:none}}
 .tsol{font-size:12.5px;margin:2px 0 4px;color:#9fb0c6;overflow-wrap:anywhere}
 .tsol:empty{display:none}
 .tsol code{color:#ffd479;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:4px;white-space:pre-wrap}

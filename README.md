@@ -6,7 +6,9 @@ Site d'entraînement entre amis : **398 exercices** (263 QCM, 75 commandes Cisco
 
 - **Connexion par prénom, sans mot de passe** : ta progression est enregistrée en ligne et revient sur n'importe quel appareil. Même prénom = même progression (ajoutez une initiale si deux personnes ont le même prénom).
 - **Classement** (questions maîtrisées, réussite, activité sur 7 jours, série de jours) et **suivi** de chaque joueur : progression par thème, activité sur 14 jours, dernières sessions.
-- Correction immédiate, explications, questions ratées reprises en priorité, mode sombre, version téléphone.
+- **Une explication après chaque réponse** (les 398 exercices), reprise dans le bilan de fin de session.
+- **Tab complète les commandes** comme sur un vrai switch : `conf` → `configure`, `int g` → `interface GigabitEthernet`, `-j ACC` → `ACCEPT`, `(m` → `msg:` ; s'il y a plusieurs suites possibles, elles s'affichent. Les valeurs (adresses, VLAN, noms) ne sont jamais complétées. Sur téléphone, un bouton « ⇥ Tab » fait la même chose.
+- Correction immédiate, questions ratées reprises en priorité, mode sombre, version téléphone.
 
 ## Activer le classement en ligne (déjà fait pour ce dépôt, à refaire seulement sur une copie)
 
@@ -28,6 +30,7 @@ Sans adresse dans `config.js`, le site marche quand même, mais la progression r
 | `index.html` | page |
 | `style.css` | mise en forme (clair / sombre, mobile) |
 | `engine.js` | correction des commandes (abréviations IOS, options iptables dans le désordre, règles Snort) et des cases de tableau |
+| `complete.js` | complétion par Tab des commandes (mots-clés IOS selon le mode, options et valeurs iptables/snort, mots-clés Snort) |
 | `data.js` | les exercices : `QCM` (bonne réponse toujours en premier, mélangée à l'affichage), `CMD`, `TAB` |
 | `app.js` | interface, joueurs, synchro, classement |
 | `config.js` | adresse de la base Firebase |

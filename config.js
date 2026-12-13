@@ -2,5 +2,5 @@
    Exemple : "https://revision-sio-default-rtdb.europe-west1.firebasedatabase.app"
    Laisse vide pour un fonctionnement hors ligne (progression gardée sur l'appareil, pas de classement). */
 window.RRC_CONFIG = {
-  db: ""
+  db: "https://revision-reseaux-cyber-default-rtdb.europe-west1.firebasedatabase.app"
 };
